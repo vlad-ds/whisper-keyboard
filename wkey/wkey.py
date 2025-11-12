@@ -30,7 +30,7 @@ keyboard_controller = KeyboardController()
 def on_press(key):
     global recording
     global audio_data
-    
+
     if key == RECORD_KEY:
         recording = True
         audio_data = []
@@ -39,26 +39,26 @@ def on_press(key):
 def on_release(key):
     global recording
     global audio_data
-    
+
     if key == RECORD_KEY:
         recording = False
         print("Transcribing...")
-        
+
         try:
             audio_data_np = np.concatenate(audio_data, axis=0)
         except ValueError as e:
             print(e)
             return
-        
+
         audio_data_int16 = (audio_data_np * np.iinfo(np.int16).max).astype(np.int16)
         wavfile.write('recording.wav', sample_rate, audio_data_int16)
 
         transcript = None
         try:
             transcript = apply_whisper('recording.wav', 'transcribe')
-        except openai.error.InvalidRequestError as e:
+        except openai.BadRequestError as e:
             print(e)
-        
+
         if transcript:
             processed_transcript = process_transcript(transcript)
             print(processed_transcript)
